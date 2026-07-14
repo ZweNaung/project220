@@ -1,4 +1,4 @@
-package com.example.project220
+package com.example.project220.Activity
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
