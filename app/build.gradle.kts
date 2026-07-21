@@ -68,4 +68,10 @@ dependencies {
 
     implementation("com.google.accompanist:accompanist-pager:0.28.0")
     implementation("com.google.accompanist:accompanist-pager-indicators:0.28.0")
+
+    // Compose အတွက် ViewModel Dependency
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
+
+    // (အဆင်ပြေရင် collectAsStateWithLifecycle အတွက်ပါ တခါတည်း ထည့်ထားပါ)
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.0")
 }

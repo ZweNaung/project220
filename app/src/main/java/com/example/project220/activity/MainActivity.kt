@@ -19,12 +19,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -33,10 +41,16 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.project220.BottomNavigationBar
+import com.example.project220.FilmList
+import com.example.project220.FilmUiState
 import com.example.project220.R
 import com.example.project220.SearchBar
 import com.example.project220.domain.FilmItemModel
@@ -117,7 +131,32 @@ fun MainScreen(
 }
 
 @Composable
-fun MainContent(x0: (FilmItemModel) -> Unit) {
+fun MainContent(
+    onItemClick: (FilmItemModel) -> Unit,
+    viewModel: MainViewModel = viewModel(
+        factory =  MainViewModelFactory(MainRepository())
+
+    )
+    ) {
+
+    val upcomingState by viewModel.upcomingUiState.collectAsStateWithLifecycle()
+    val items by viewModel.items.collectAsStateWithLifecycle()
+
+
+
+    when(val state = upcomingState){
+        is FilmUiState.Loading ->{
+            CircularProgressIndicator()
+        }
+        is FilmUiState.Success ->{
+            val filmList = state.films
+            FilmList(films = filmList)
+        }
+        is FilmUiState.Error ->{
+            Text(text = state.message)
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -136,6 +175,17 @@ fun MainContent(x0: (FilmItemModel) -> Unit) {
                 .fillMaxWidth()
         )
         SearchBar(hint = "Search Movies...")
+
+        SelectionTitle("New Movies")
     }
+}
+
+@Composable
+fun SelectionTitle(title: String){
+    Text(text = title,
+        style = TextStyle(color = Color(0xffffc107), fontSize = 18.sp),
+        modifier = Modifier.padding(start = 16.dp, top = 32.dp, bottom = 8.dp),
+        fontWeight = FontWeight.Bold
+    )
 }
 
